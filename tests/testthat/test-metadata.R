@@ -39,3 +39,34 @@ test_that("parameters are the expected names", {
       "stemsPerHaAvg")
   )
 })
+
+test_that("parameters have the expected classes and defaults", {
+  md <- SpaDES.core::moduleMetadata(module = moduleName, path = modulePath)
+  p <- md$parameters
+  classes <- stats::setNames(vapply(p$paramClass, paste, "", collapse = "/"), p$paramName)
+  expect_identical(
+    classes[order(names(classes))],
+    c(`.maxMemory` = "numeric",
+      `.plotInitialTime` = "numeric",
+      `.plotInterval` = "numeric",
+      `.saveInitialTime` = "numeric",
+      `.saveInterval` = "numeric",
+      `.tempdir` = "character",
+      `.useCache` = "logical",
+      `endYear` = "numeric",
+      `startYear` = "numeric",
+      `stemsPerHaAvg` = "integer")
+  )
+
+  default <- function(name) p$default[[match(name, p$paramName)]]
+  expect_identical(default(".maxMemory"), 1e+09)
+  expect_true(is.na(default(".plotInitialTime")))
+  expect_identical(default(".plotInterval"), 1)
+  expect_true(is.na(default(".saveInitialTime")))
+  expect_true(is.na(default(".saveInterval")))
+  expect_null(default(".tempdir"))
+  expect_identical(default(".useCache"), FALSE)
+  expect_identical(as.vector(default("endYear")), 10)
+  expect_identical(as.vector(default("startYear")), 0)
+  expect_identical(default("stemsPerHaAvg"), 1125)
+})
