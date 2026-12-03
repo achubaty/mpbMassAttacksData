@@ -32,7 +32,7 @@ All preprocessed data are made available in a private Google Drive folder, and s
 # Usage
 
 
-```r
+``` r
 library(SpaDES.core)
 
 setPaths(modulePath = file.path(".."))
@@ -62,27 +62,18 @@ mySimOut <- spades(mySim)
 Provide a summary of user-visible parameters.
 
 
-```
-## defineParameter: 'startYear' is not of specified type 'numeric'.
-```
-
-```
-## defineParameter: 'endYear' is not of specified type 'numeric'.
-```
-
-
-
-|paramName        |paramClass |default    |min |max |paramDesc                                                                                                             |
-|:----------------|:----------|:----------|:---|:---|:---------------------------------------------------------------------------------------------------------------------|
-|startYear        |numeric    |start(sim) |NA  |NA  |The start year for the `sim$massAttacksData` stack; this is needed as a parameter so that Cache can detect the change |
-|endYear          |numeric    |end(sim)   |NA  |NA  |The end year for the sim$massAttacksData stack; this is needed as a parameter so that Cache can detect the change     |
-|.maxMemory       |numeric    |1e+09      |NA  |NA  |Used to set the 'maxmemory' raster option. See '?rasterOptions'.                                                      |
-|.plotInitialTime |numeric    |NA         |NA  |NA  |This describes the simulation time at which the first plot event should occur                                         |
-|.plotInterval    |numeric    |1          |NA  |NA  |This describes the interval between plot events                                                                       |
-|.saveInitialTime |numeric    |NA         |NA  |NA  |This describes the simulation time at which the first save event should occur                                         |
-|.saveInterval    |numeric    |NA         |NA  |NA  |This describes the interval between save events                                                                       |
-|.tempdir         |character  |           |NA  |NA  |Temporary (scratch) directory to use for transient files (e.g., GIS intermediates).                                   |
-|.useCache        |logical    |FALSE      |NA  |NA  |Should this entire module be run with caching activated?                                                              |
+|paramName        |paramClass |default |min |max |paramDesc                                                                                                              |cacheKey |
+|:----------------|:----------|:-------|:---|:---|:----------------------------------------------------------------------------------------------------------------------|:--------|
+|startYear        |numeric    |0       |NA  |NA  |The start year for the `sim$massAttacksData` stack; this is needed as a parameter so that Cache can detect the change  |TRUE     |
+|endYear          |numeric    |10      |NA  |NA  |The end year for the sim$massAttacksData stack; this is needed as a parameter so that Cache can detect the change      |TRUE     |
+|stemsPerHaAvg    |integer    |1125    |NA  |NA  |The average number of pine stems per ha in the study area. Taken from Whitehead & Russo (2005), Cooke & Carroll (2017) |TRUE     |
+|.maxMemory       |numeric    |1e+09   |NA  |NA  |Used to set the 'maxmemory' raster option. See '?rasterOptions'.                                                       |TRUE     |
+|.plotInitialTime |numeric    |NA      |NA  |NA  |This describes the simulation time at which the first plot event should occur                                          |TRUE     |
+|.plotInterval    |numeric    |1       |NA  |NA  |This describes the interval between plot events                                                                        |TRUE     |
+|.saveInitialTime |numeric    |NA      |NA  |NA  |This describes the simulation time at which the first save event should occur                                          |TRUE     |
+|.saveInterval    |numeric    |NA      |NA  |NA  |This describes the interval between save events                                                                        |TRUE     |
+|.tempdir         |character  |        |NA  |NA  |Temporary (scratch) directory to use for transient files (e.g., GIS intermediates).                                    |TRUE     |
+|.useCache        |logical    |FALSE   |NA  |NA  |Should this entire module be run with caching activated?                                                               |TRUE     |
 
 # Events
 
@@ -104,16 +95,6 @@ How to obtain input data, and a description of the data required by the module.
 If `sourceURL` is specified, `downloadData("mpbMassAttacksData", "..")` may be sufficient.
 
 
-```
-## defineParameter: 'startYear' is not of specified type 'numeric'.
-```
-
-```
-## defineParameter: 'endYear' is not of specified type 'numeric'.
-```
-
-
-
 |objectName           |objectClass     |desc                                                                                                             |sourceURL                                                                                                                                                                                   |
 |:--------------------|:---------------|:----------------------------------------------------------------------------------------------------------------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 |massAttacksStackFile |RasterStack     |temporary pre-build raster stack of mpb attacks                                                                  |https://drive.google.com/file/d/18xd6Bu8tAecb_Lm3icLJfJ7XqL4m3wf2                                                                                                                           |
@@ -124,16 +105,6 @@ If `sourceURL` is specified, `downloadData("mpbMassAttacksData", "..")` may be s
 ## Output data
 
 Description of the module outputs.
-
-
-```
-## defineParameter: 'startYear' is not of specified type 'numeric'.
-```
-
-```
-## defineParameter: 'endYear' is not of specified type 'numeric'.
-```
-
 
 
 |objectName       |objectClass |desc                                                       |
