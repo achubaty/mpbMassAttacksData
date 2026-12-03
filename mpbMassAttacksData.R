@@ -16,7 +16,7 @@ defineModule(sim, list(
   documentation = list(),
   reqdPkgs = list("achubaty/amc@development", "jimhester/archive", "data.table",
                   "PredictiveEcology/LandR@development",
-                  "PredictiveEcology/reproducible@gdb_archiveNA (>= 1.2.6.9019)",
+                  "PredictiveEcology/reproducible@development (>= 1.2.6.9019)",
                   "magrittr", "quickPlot", "PredictiveEcology/mpbutils (>= 0.1.2)",
                   "raster", "RColorBrewer", "sf", "sp", "spatialEco"),
   parameters = rbind(
