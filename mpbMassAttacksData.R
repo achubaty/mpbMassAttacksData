@@ -29,6 +29,13 @@ defineModule(sim, list(
     defineParameter("stemsPerHaAvg", "integer", 1125, NA, NA,
                     desc = "The average number of pine stems per ha in the study area. ",
                     "Taken from Whitehead & Russo (2005), Cooke & Carroll (2017)"),
+    defineParameter("surveyPolygons", "character", "abundance", NA, NA,
+                    paste("How survey polygons enter the stack. 'abundance' (default): area x severity share x",
+                          "stemsPerHaAvg trees. 'drop': polygons are left out, so only the counted points remain",
+                          "(a few large polygons can outweigh all of a year's points).")),
+    defineParameter("maxTreesPerPoint", "numeric", Inf, 0, NA,
+                    paste("Survey points with more trees than this count as this many (some survey years record",
+                          "points of thousands of trees where other years' largest are under 100). Inf: no cap.")),
     defineParameter(".maxMemory", "numeric", 1e+9, NA, NA,
                     "Used to set the 'maxmemory' raster option. See '?rasterOptions'."),
     defineParameter(".plotInitialTime", "numeric", NA, NA, NA,
@@ -164,6 +171,8 @@ Init <- function(sim) {
                                 maskWithRTM = TRUE,
                                 destinationPath = inputPath(sim),
                                 stemsPerHaAvg = P(sim)$stemsPerHaAvg,
+                                surveyPolygons = P(sim)$surveyPolygons,
+                                maxTreesPerPoint = P(sim)$maxTreesPerPoint,
                                 disaggregateFactor = 10)
 
   annualAbundances <- lapply(sim$massAttacksStack, function(x) round(sum(x[], na.rm = TRUE), 0))
@@ -189,7 +198,7 @@ loadRasterStackTruncateYears <- function(fname, startTime) {
 
 prepInputsMPB_ABdata <- function(urls, rasterToMatch, startYear, endYear,
                                  disaggregateFactor = 10, destinationPath, stemsPerHaAvg,
-                                 maskWithRTM = TRUE, ...) {
+                                 maskWithRTM = TRUE, surveyPolygons = "abundance", maxTreesPerPoint = Inf, ...) {
 
   outOuter <- Map(url = urls, nam = names(urls), function(url, nam)  {
     # fileInfo <- prepInputs(url = url, fun = NULL, ..., archive = NA)
@@ -267,11 +276,15 @@ prepInputsMPB_ABdata <- function(urls, rasterToMatch, startYear, endYear,
                                          mpbMapOnRTM <- mpbMap[!whNA,]
                                          pixelsOnRTM <- cellFromXY(rtmTemplate, st_coordinates(mpbMapOnRTM))
                                          # pixels <- which(pixels)[!whNA]
-                                         dt1 <- data.table(num_trees = mpbMapOnRTM[[colnam]], pixel = pixelsOnRTM)
+                                         dt1 <- data.table(num_trees = pmin(mpbMapOnRTM[[colnam]], maxTreesPerPoint),
+                                                           pixel = pixelsOnRTM)
                                          dt1 <- dt1[, list(num_trees = sum(num_trees)), by = "pixel" ]
                                          message(crayon::green(paste0("  There are total ", sum(dt1$num_trees),
                                                                       " attacked trees on map due to pixels")))
                                          mpbRaster[dt1$pixel] <- dt1$num_trees
+                                       } else if (identical(surveyPolygons, "drop")) {
+                                         message(crayon::green(paste0("  ", NROW(mpbMap), " polygons left out (surveyPolygons = 'drop')")))
+                                         mpbRaster <- NULL
                                        } else {
                                          mpbMap <- st_cast(mpbMap, "MULTIPOLYGON")
                                          mpbMap <- cropTo(mpbMap, rasterToMatch)
@@ -315,10 +328,12 @@ prepInputsMPB_ABdata <- function(urls, rasterToMatch, startYear, endYear,
                                      }
                                      mpbRaster
                                    }) |>
-            Cache(omitArgs = "rasterToMatch", .cacheExtra = c(dig, digGDB),
+            Cache(omitArgs = "rasterToMatch", .cacheExtra = c(dig, digGDB, surveyPolygons, maxTreesPerPoint),
                   userTags = "pointsAndPolys")
 
           pointsAndPolys <- pointsAndPolys[!sapply(pointsAndPolys, is.null)]
+          if (!length(pointsAndPolys)) # e.g. a year with only polygons and surveyPolygons = "drop"
+            pointsAndPolys <- list(terra::init(rtmTemplate, 0))
           if (length(pointsAndPolys) > 1) {
             pointsAndPolys <- terra::rast(pointsAndPolys)
             pointsAndPolys <- sum(pointsAndPolys, na.rm = TRUE)#, sum, na.rm = TRUE)
